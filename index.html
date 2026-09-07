@@ -258,21 +258,23 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
           <input type="text" id="name" name="01_Full_Name" placeholder="e.g. Jordan Smith" autocomplete="name" required>
           <div class="err-msg"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#e05252"/><path d="M7 4v3M7 9.5v.5" stroke="#e05252" stroke-linecap="round"/></svg> Required.</div>
         </div>
-<div class="field-card" data-field="phone">
-  <label class="field-label" for="phone">Phone Number <span class="req">*</span></label>
-  <input type="text" id="phone" name="02_Phone" placeholder="e.g. (470) 555-0123" autocomplete="tel" required>
-  <div class="err-msg"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#e05252"/><path d="M7 4v3M7 9.5v.5" stroke="#e05252" stroke-linecap="round"/></svg> Required.</div>
-</div>
 
-<div class="field-card" data-field="email">
-  <label class="field-label" for="email">Email Address <span class="req">*</span></label>
-  <input type="text" id="email" name="03_Email" placeholder="e.g. jordan@email.com" autocomplete="email" required>
-  <div class="err-msg"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#e05252"/><path d="M7 4v3M7 9.5v.5" stroke="#e05252" stroke-linecap="round"/></svg> Required.</div>
-</div>
+        <div class="field-card" data-field="phone">
+          <label class="field-label" for="phone">Phone Number <span class="req">*</span></label>
+          <input type="text" id="phone" name="02_Phone" placeholder="e.g. (470) 555-0123" autocomplete="tel" required>
+          <div class="err-msg"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#e05252"/><path d="M7 4v3M7 9.5v.5" stroke="#e05252" stroke-linecap="round"/></svg> Required.</div>
+        </div>
+
+        <div class="field-card" data-field="email">
+          <label class="field-label" for="email">Email Address <span class="req">*</span></label>
+          <input type="text" id="email" name="03_Email" placeholder="e.g. jordan@email.com" autocomplete="email" required>
+          <div class="err-msg"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#e05252"/><path d="M7 4v3M7 9.5v.5" stroke="#e05252" stroke-linecap="round"/></svg> Required.</div>
+        </div>
+
         <div class="field-card" data-field="about">
           <label class="field-label" for="about">Here at W1N, one of our core values is "Belong" — we are family. Tell us a little about yourself beyond your resume. <span class="req">*</span></label>
           <p class="field-hint">e.g. hobbies, sports, what you do for fun, favorite shows — anything that makes you <em>you</em>.</p>
-          <textarea id="about" name="02_About_Yourself" placeholder="Tell us about yourself..." rows="4" required></textarea>
+          <textarea id="about" name="04_About_Yourself" placeholder="Tell us about yourself..." rows="4" required></textarea>
           <div class="err-msg"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#e05252"/><path d="M7 4v3M7 9.5v.5" stroke="#e05252" stroke-linecap="round"/></svg> Required.</div>
         </div>
 
@@ -282,21 +284,21 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
           <div class="section-line"></div>
         </div>
 
-        <div class="field-card" data-field="team_activity">
-          <label class="field-label" for="team_activity">If you've checked out our social media, you've noticed we love doing things outside the office together. If offered the position, what would excite you to do with the team? <span class="req">*</span></label>
-          <textarea id="team_activity" name="03_Team_Activity" placeholder="e.g. sports leagues, team dinners, competitions..." rows="3" required></textarea>
+        <div class="field-card" data-field="worked_hard">
+          <label class="field-label" for="worked_hard">Give us an example of a time that you worked hard to achieve something, and what made it worth it? <span class="req">*</span></label>
+          <textarea id="worked_hard" name="05_Worked_Hard_Example" placeholder="Be specific — context, actions, and outcomes matter." rows="4" required></textarea>
           <div class="err-msg"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#e05252"/><path d="M7 4v3M7 9.5v.5" stroke="#e05252" stroke-linecap="round"/></svg> Required.</div>
         </div>
 
-        <div class="field-card" data-field="high_achiever">
-          <label class="field-label" for="high_achiever">We are a group of high achievers. Give us an example of a time you were a high achiever somewhere in your life. <span class="req">*</span></label>
-          <textarea id="high_achiever" name="04_High_Achiever_Example" placeholder="Be specific — context, actions, and outcomes matter." rows="4" required></textarea>
+        <div class="field-card" data-field="growth_goal">
+          <label class="field-label" for="growth_goal">What are you hoping your next job helps you become better at? <span class="req">*</span></label>
+          <textarea id="growth_goal" name="06_Growth_Goal" placeholder="Honesty here is a strength, not a weakness." rows="3" required></textarea>
           <div class="err-msg"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#e05252"/><path d="M7 4v3M7 9.5v.5" stroke="#e05252" stroke-linecap="round"/></svg> Required.</div>
         </div>
 
-        <div class="field-card" data-field="self_dev">
-          <label class="field-label" for="self_dev">We strongly encourage self-development. If offered a position with us, what's one thing you would want to work on about yourself? <span class="req">*</span></label>
-          <textarea id="self_dev" name="05_Self_Development" placeholder="Honesty here is a strength, not a weakness." rows="3" required></textarea>
+        <div class="field-card" data-field="step_forward">
+          <label class="field-label" for="step_forward">What would make your next job feel like a step forward for you? <span class="req">*</span></label>
+          <textarea id="step_forward" name="07_Step_Forward" placeholder="What would progress actually look like?" rows="3" required></textarea>
           <div class="err-msg"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#e05252"/><path d="M7 4v3M7 9.5v.5" stroke="#e05252" stroke-linecap="round"/></svg> Required.</div>
         </div>
 
@@ -309,7 +311,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
         <!-- VIDEO 1 -->
         <div class="field-card" data-field="video1">
           <label class="field-label">What attracted you to W1N? Why do you think you'd excel in a face-to-face sales role? <span class="req">*</span></label>
-          <input type="hidden" id="video1" name="06_Video_Why_W1N">
+          <input type="hidden" id="video1" name="08_Video_Why_W1N">
           <div class="video-options" id="videoOptions1">
             <button type="button" class="video-opt-btn" onclick="startRecording('1')">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="4" fill="#D4AF37"/><circle cx="10" cy="10" r="8.5" stroke="#D4AF37" stroke-width="1.5"/></svg>
@@ -367,8 +369,8 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
 
         <!-- VIDEO 2 -->
         <div class="field-card" data-field="video2">
-          <label class="field-label">Here at W1N we only bring on motivated individuals. What is your motivation? Why would you out-work every other candidate? <span class="req">*</span></label>
-          <input type="hidden" id="video2" name="07_Video_Motivation">
+          <label class="field-label">At W1N, we believe the people who succeed are the ones who are willing to put in the effort. What motivates you, and what makes you the type of person who keeps pushing when others might stop? <span class="req">*</span></label>
+          <input type="hidden" id="video2" name="09_Video_Motivation">
           <div class="video-options" id="videoOptions2">
             <button type="button" class="video-opt-btn" onclick="startRecording('2')">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="4" fill="#D4AF37"/><circle cx="10" cy="10" r="8.5" stroke="#D4AF37" stroke-width="1.5"/></svg>
@@ -430,9 +432,9 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
           <div class="section-line"></div>
         </div>
 
-        <div class="field-card" data-field="ranking">
-          <label class="field-label" for="ranking">In a company, from most to least important, how would you rank: <strong style="color:var(--text-main)">Growth, Culture, Compensation</strong> — and why? <span class="req">*</span></label>
-          <textarea id="ranking" name="08_Values_Ranking" placeholder="1. [Attribute] — because...&#10;2. [Attribute] — because...&#10;3. [Attribute] — because..." rows="5" required></textarea>
+        <div class="field-card" data-field="workplace_values">
+          <label class="field-label" for="workplace_values">What are three things you value the most in a workplace? <span class="req">*</span></label>
+          <textarea id="workplace_values" name="10_Workplace_Values" placeholder="1.&#10;2.&#10;3." rows="4" required></textarea>
           <div class="err-msg"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#e05252"/><path d="M7 4v3M7 9.5v.5" stroke="#e05252" stroke-linecap="round"/></svg> Required.</div>
         </div>
 
@@ -445,7 +447,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
         <div class="field-card" data-field="competitive">
           <label class="field-label">On a scale of 1–10, how competitive are you? <span style="color:var(--text-muted);font-weight:400;">(Honesty is the best policy)</span> <span class="req">*</span></label>
           <div class="slider-display" id="sliderDisplay">5 <sup>/ 10</sup></div>
-          <input type="range" id="competitive" name="09_Competitiveness" min="1" max="10" value="5">
+          <input type="range" id="competitive" name="11_Competitiveness" min="1" max="10" value="5">
           <div class="slider-labels"><span>1 — Not competitive</span><span>10 — Extremely competitive</span></div>
         </div>
 
@@ -458,17 +460,17 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
         <div class="field-card" data-field="transportation">
           <label class="field-label">Do you have reliable transportation to and from work? <span class="req">*</span></label>
           <div class="radio-group">
-            <label class="radio-option"><input type="radio" name="10_Transportation" value="Yes — personal car" required><div class="radio-dot"></div>Yes — personal car</label>
-            <label class="radio-option"><input type="radio" name="10_Transportation" value="Yes — Uber / Lyft"><div class="radio-dot"></div>Yes — Uber / Lyft</label>
-            <label class="radio-option"><input type="radio" name="10_Transportation" value="Yes — public transportation"><div class="radio-dot"></div>Yes — public transportation</label>
-            <label class="radio-option"><input type="radio" name="10_Transportation" value="No, not at this time"><div class="radio-dot"></div>No, not at this time</label>
+            <label class="radio-option"><input type="radio" name="12_Transportation" value="Yes — personal car" required><div class="radio-dot"></div>Yes — personal car</label>
+            <label class="radio-option"><input type="radio" name="12_Transportation" value="Yes — Uber / Lyft"><div class="radio-dot"></div>Yes — Uber / Lyft</label>
+            <label class="radio-option"><input type="radio" name="12_Transportation" value="Yes — public transportation"><div class="radio-dot"></div>Yes — public transportation</label>
+            <label class="radio-option"><input type="radio" name="12_Transportation" value="No, not at this time"><div class="radio-dot"></div>No, not at this time</label>
           </div>
           <div class="err-msg" style="margin-top:12px;"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#e05252"/><path d="M7 4v3M7 9.5v.5" stroke="#e05252" stroke-linecap="round"/></svg> Please select an option.</div>
         </div>
 
         <div class="field-card" data-field="start_date">
           <label class="field-label" for="start_date">If offered a position, when would be your next available start date? <span class="req">*</span></label>
-          <input type="date" id="start_date" name="11_Start_Date" required>
+          <input type="date" id="start_date" name="13_Start_Date" required>
           <div class="err-msg"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#e05252"/><path d="M7 4v3M7 9.5v.5" stroke="#e05252" stroke-linecap="round"/></svg> Please provide a date.</div>
         </div>
 
@@ -777,10 +779,10 @@ const sliderDisplay = document.getElementById('sliderDisplay');
 slider.addEventListener('input', () => { sliderDisplay.innerHTML = `${slider.value} <sup>/ 10</sup>`; updateProgress(); });
 
 // PROGRESS RING
-const FIELDS = ['name','phone','email','about','team_activity','high_achiever','self_dev','video1','video2','ranking','transportation','start_date'];
+const FIELDS = ['name','phone','email','about','worked_hard','growth_goal','step_forward','video1','video2','workplace_values','transportation','start_date'];
 const CIRC = 2 * Math.PI * 54;
 function getVal(id) {
-  if (id === 'transportation') return document.querySelector('input[name="10_Transportation"]:checked') ? '1' : '';
+  if (id === 'transportation') return document.querySelector('input[name="12_Transportation"]:checked') ? '1' : '';
   const el = document.getElementById(id);
   return el ? el.value.trim() : '';
 }
@@ -790,23 +792,23 @@ function updateProgress() {
   document.getElementById('statPct').textContent = pct + '%';
   document.getElementById('ringFill').style.strokeDashoffset = CIRC - (pct / 100) * CIRC;
 }
-['name','phone','email','about','team_activity','high_achiever','self_dev','ranking','start_date'].forEach(id => {
+['name','phone','email','about','worked_hard','growth_goal','step_forward','workplace_values','start_date'].forEach(id => {
   document.getElementById(id)?.addEventListener('input', updateProgress);
 });
-document.querySelectorAll('input[name="10_Transportation"]').forEach(r => r.addEventListener('change', updateProgress));
+document.querySelectorAll('input[name="12_Transportation"]').forEach(r => r.addEventListener('change', updateProgress));
 updateProgress();
 
 // VALIDATION
 function validate() {
   let ok = true;
- ['name','phone','email','about','team_activity','high_achiever','self_dev','video1','video2','ranking','start_date'].forEach(id => {
+  ['name','phone','email','about','worked_hard','growth_goal','step_forward','video1','video2','workplace_values','start_date'].forEach(id => {
     const el = document.getElementById(id);
     const card = document.querySelector(`[data-field="${id}"]`);
     const empty = !el?.value.trim();
     card?.classList.toggle('has-error', empty);
     if (empty) ok = false;
   });
-  const transOk = !!document.querySelector('input[name="10_Transportation"]:checked');
+  const transOk = !!document.querySelector('input[name="12_Transportation"]:checked');
   document.querySelector('[data-field="transportation"]')?.classList.toggle('has-error', !transOk);
   if (!transOk) ok = false;
   return ok;
@@ -828,16 +830,16 @@ document.getElementById('interviewForm').addEventListener('submit', async (e) =>
     '02_Phone': document.getElementById('phone').value,
     '03_Email': document.getElementById('email').value,
     '04_About_Yourself': document.getElementById('about').value,
-    '05_Team_Activity': document.getElementById('team_activity').value,
-    '06_High_Achiever_Example': document.getElementById('high_achiever').value,
-    '07_Self_Development': document.getElementById('self_dev').value,
+    '05_Worked_Hard_Example': document.getElementById('worked_hard').value,
+    '06_Growth_Goal': document.getElementById('growth_goal').value,
+    '07_Step_Forward': document.getElementById('step_forward').value,
     '08_Video_Why_W1N': document.getElementById('video1').value,
     '09_Video_Motivation': document.getElementById('video2').value,
-    '10_Values_Ranking': document.getElementById('ranking').value,
+    '10_Workplace_Values': document.getElementById('workplace_values').value,
     '11_Competitiveness': slider.value + ' / 10',
-    '12_Transportation': document.querySelector('input[name="10_Transportation"]:checked')?.value,
+    '12_Transportation': document.querySelector('input[name="12_Transportation"]:checked')?.value,
     '13_Start_Date': document.getElementById('start_date').value,
-   '14_Submitted_At': new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }) + ' ET',
+    '14_Submitted_At': new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }) + ' ET',
     '_subject': `W1N Interview — ${document.getElementById('name').value}`,
     'sessionId': (window.__zervaIntake && window.__zervaIntake.sessionId) || null
   };
