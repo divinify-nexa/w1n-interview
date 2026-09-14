@@ -527,8 +527,8 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
 </footer>
 
 <!-- Zerva intake beacon (additive telemetry — does not touch the n8n/Sheet flow).
-     NOTE: endpoint currently points at the DEV PREVIEW for testing.
-     At launch (after dev→main merge), swap both URLs to the production domain. -->
+     Points at PRODUCTION. Upload/recording failures are stamped onto the session via
+     patchFormData as _video{1,2}_error / _rec{1,2}_error (visible on abandoned sessions in Zerva). -->
 <script src="https://www.zerva.us/intake.js"
   data-token="2a4bc2a24de4011d122c29b1a8ab75d11b173a4dd877585f"
   data-page="first-round-interview"
@@ -550,7 +550,28 @@ document.getElementById('file2').addEventListener('change', e => { if (e.target.
 // RECORDER STATE
 const recorderState = {};
 
+// DIAGNOSTICS — every failure is stamped onto the Zerva intake session so
+// "some people have trouble" becomes a row we can read (key, device, size, error).
+function reportDiag(key, detail) {
+  try {
+    const ua = navigator.userAgent.slice(0, 120);
+    const ctx = (window.self !== window.top ? 'iframe' : 'top') + (window.isSecureContext ? '' : '|insecure');
+    window.__zervaIntake && window.__zervaIntake.patchFormData({ [key]: detail + ' | ' + ctx + ' | ' + ua });
+  } catch (_) {}
+}
+function isInAppBrowser() {
+  const ua = navigator.userAgent;
+  return /FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|Indeed|; wv\)|GSA\//i.test(ua);
+}
+
 async function startRecording(num) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+    reportDiag('_rec' + num + '_error', 'unsupported');
+    alert(isInAppBrowser()
+      ? "This app's built-in browser can't record video. Tap the ••• or share icon and choose \"Open in Safari/Chrome\", then try again — or use the Upload File option."
+      : 'In-browser recording is not supported on this device. Please use the Upload File option instead.');
+    return;
+  }
   try {
     // Constrain to 720p so recorded files are upload-friendly (~4x smaller).
     // Applicants record as long as they want — only file SIZE is reduced.
@@ -567,7 +588,19 @@ async function startRecording(num) {
     const preview = document.getElementById('preview' + num);
     preview.srcObject = stream;
   } catch (err) {
-    alert('Camera access denied. Please allow camera access and try again, or use the Upload File option.');
+    const name = (err && err.name) || 'Error';
+    reportDiag('_rec' + num + '_error', 'getUserMedia:' + name + ':' + ((err && err.message) || '').slice(0, 80));
+    if (name === 'NotAllowedError' || name === 'SecurityError') {
+      alert(isInAppBrowser()
+        ? "Camera access was blocked. Tap the ••• or share icon, choose \"Open in Safari/Chrome\", and allow camera access — or use the Upload File option."
+        : 'Camera access was blocked. Tap the lock/camera icon in your address bar to allow camera and microphone, then try again — or use the Upload File option.');
+    } else if (name === 'NotFoundError' || name === 'OverconstrainedError' || name === 'DevicesNotFoundError') {
+      alert('No camera or microphone was found on this device. Please use the Upload File option.');
+    } else if (name === 'NotReadableError' || name === 'AbortError') {
+      alert('Your camera is busy or unavailable (another app may be using it). Close other apps and try again, or use the Upload File option.');
+    } else {
+      alert('Could not start the camera (' + name + '). Please try again or use the Upload File option.');
+    }
   }
 }
 
@@ -589,6 +622,7 @@ function beginRecording(num) {
         mediaRecorder = new MediaRecorder(state.stream);
       } catch (err3) {
         cancelRecording(num);
+        reportDiag('_rec' + num + '_error', 'MediaRecorder:' + (((err3 && err3.name) || 'Error')));
         alert('In-browser recording is not supported on this device. Please use the Upload File option instead.');
         return;
       }
@@ -624,6 +658,7 @@ function stopRecording(num) {
     // A real 60-90s clip is several MB; under ~50KB means it didn't record —
     // re-prompt instead of silently shipping a dead file.
     if (blob.size < 51200) {
+      reportDiag('_rec' + num + '_error', 'empty_capture:' + blob.size + 'B:' + mimeType);
       document.getElementById('recStart' + num).style.display = 'flex';
       document.getElementById('recStop' + num).style.display = 'none';
       document.getElementById('recTimer' + num).style.display = 'none';
@@ -674,9 +709,39 @@ function formatBytes(bytes) {
   return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
 }
 
+// Uploads in flight — used to warn before the applicant navigates away mid-upload.
+let uploadsInFlight = 0;
+window.addEventListener('beforeunload', (e) => {
+  if (uploadsInFlight > 0) { e.preventDefault(); e.returnValue = ''; }
+});
+
+const VIDEO_EXT = /\.(mp4|m4v|mov|qt|webm|mkv|avi|3gp|3gpp|mts|m2ts|hevc)$/i;
+const EXT_MIME = { mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', qt: 'video/quicktime', webm: 'video/webm',
+  mkv: 'video/x-matroska', avi: 'video/x-msvideo', '3gp': 'video/3gpp', '3gpp': 'video/3gpp', mts: 'video/mp2t', m2ts: 'video/mp2t', hevc: 'video/mp4' };
+
+// Resolve a clean content type. Many Android pickers, cloud-drive shares and Windows
+// .mov files report an EMPTY type or application/octet-stream — those are still videos.
+// Codec params (";codecs=vp9,opus") are stripped so presign and PUT sign the same value.
+function resolveContentType(file) {
+  const t = (file.type || '').split(';')[0].trim().toLowerCase();
+  if (t.startsWith('video/')) return t;
+  const m = (file.name || '').match(VIDEO_EXT);
+  if (m && (!t || t === 'application/octet-stream')) return EXT_MIME[m[1].toLowerCase()] || 'video/mp4';
+  return null;
+}
+
 async function handleUpload(num, file) {
-  if (!file.type.startsWith('video/')) { alert('Please select a video file.'); return; }
-  if (file.size > 500 * 1024 * 1024) { alert('File is too large. Maximum size is 500MB.'); return; }
+  const contentType = resolveContentType(file);
+  if (!contentType) {
+    reportDiag('_video' + num + '_error', 'not_video:' + (file.type || 'no-type') + ':' + (file.name || '').slice(-20));
+    alert('Please select a video file (MP4, MOV or WebM).');
+    return;
+  }
+  if (file.size > 500 * 1024 * 1024) {
+    reportDiag('_video' + num + '_error', 'too_large:' + Math.round(file.size / 1048576) + 'MB');
+    alert('File is too large (' + formatBytes(file.size) + '). Maximum size is 500MB. Tip: the "Record in browser" option produces a much smaller file.');
+    return;
+  }
 
   const prog = document.getElementById('prog' + num);
   const fill = document.getElementById('progFill' + num);
@@ -696,30 +761,43 @@ async function handleUpload(num, file) {
 
   const fieldName = num === '1' ? 'videoWhy' : 'videoMot';
   const MAX_ATTEMPTS = 3;
-  let presign = null, lastErr = null, cdnUrl = null;
+  const STALL_MS = 60000;              // abort only if NO progress for 60s (no fixed clock — big files on slow cellular are fine)
+  const HARD_CAP_MS = 20 * 60 * 1000;  // absolute ceiling per attempt
+  const sizeMB = Math.round(file.size / 1048576);
+  let lastErr = null, cdnUrl = null;
+  const errors = [];
+  uploadsInFlight++;
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    let presign = null;
     try {
-      // 1. Get a pre-signed URL (re-fetched only if the presign itself failed).
-      if (!presign) {
-        const presignRes = await fetch(R2_PRESIGN_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ fieldName, contentType: file.type || 'video/webm' })
-        });
-        if (!presignRes.ok) throw new Error('presign_' + presignRes.status);
-        presign = await presignRes.json();
-        if (!presign || !presign.uploadUrl) throw new Error('presign_no_url');
-      }
+      // 1. Fresh pre-signed URL on EVERY attempt — a reused URL can expire mid-retry and 403.
+      const presignRes = await fetch(R2_PRESIGN_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fieldName, contentType })
+      });
+      if (!presignRes.ok) throw new Error('presign_' + presignRes.status);
+      presign = await presignRes.json();
+      if (!presign || !presign.uploadUrl) throw new Error('presign_no_url');
 
-      // 2. PUT directly to R2 with progress + timeout.
+      // 2. PUT directly to R2 with progress; stall-based timeout instead of a fixed one.
       status.textContent = attempt > 1 ? ('Retrying… (' + attempt + ')') : 'Uploading…';
       cdnUrl = await new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
+        let lastTick = Date.now();
+        const started = lastTick;
+        let stallReason = null;
+        const watchdog = setInterval(() => {
+          const now = Date.now();
+          if (now - lastTick > STALL_MS) { stallReason = 'stalled'; xhr.abort(); }
+          else if (now - started > HARD_CAP_MS) { stallReason = 'timeout'; xhr.abort(); }
+        }, 5000);
+        const done = (fn) => (v) => { clearInterval(watchdog); fn(v); };
         xhr.open('PUT', presign.uploadUrl);
-        xhr.setRequestHeader('Content-Type', file.type || 'video/webm');
-        xhr.timeout = 180000;
+        xhr.setRequestHeader('Content-Type', contentType);
         xhr.upload.onprogress = (e) => {
+          lastTick = Date.now();
           if (e.lengthComputable) {
             const pct = Math.round((e.loaded / e.total) * 100);
             fill.style.width = pct + '%';
@@ -727,30 +805,33 @@ async function handleUpload(num, file) {
             if (pct === 100) status.textContent = 'Processing…';
           }
         };
-        xhr.onload = () => {
+        xhr.onload = done(() => {
           if (xhr.status === 200 || xhr.status === 204) resolve(presign.publicUrl);
           else reject(new Error('put_' + xhr.status));
-        };
-        xhr.onerror = () => reject(new Error('network_error'));
-        xhr.ontimeout = () => reject(new Error('timeout'));
+        });
+        xhr.onerror = done(() => reject(new Error('network_error')));
+        xhr.onabort = done(() => reject(new Error(stallReason || 'aborted')));
+        xhr.ontimeout = done(() => reject(new Error('timeout')));
         xhr.send(file);
       });
       break; // success — exit retry loop
     } catch (err) {
       lastErr = err;
-      // If the presign failed, force a fresh one on the next attempt.
-      if (String(err.message || '').indexOf('presign') === 0) presign = null;
+      errors.push((err && err.message) || 'unknown');
       if (attempt < MAX_ATTEMPTS) {
-        await new Promise(r => setTimeout(r, attempt * 1200));
+        status.textContent = 'Connection hiccup — retrying…';
+        await new Promise(r => setTimeout(r, attempt * 1500));
         fill.style.width = '0%';
         pctEl.textContent = '0%';
       }
     }
   }
+  uploadsInFlight--;
 
   if (cdnUrl) {
     hiddenInput.value = cdnUrl;
     try { window.__zervaIntake && window.__zervaIntake.patchFormData({ ['video' + num + '_url']: cdnUrl }); } catch (_) {}
+    if (errors.length) reportDiag('_video' + num + '_error', 'recovered_after:' + errors.join(',') + ':' + sizeMB + 'MB:' + contentType);
     fnameEl.textContent = file.name;
     fsizeEl.textContent = formatBytes(file.size);
     prog.classList.remove('show');
@@ -759,9 +840,14 @@ async function handleUpload(num, file) {
     document.querySelector(`[data-field="video${num}"]`)?.classList.remove('has-error');
     updateProgress();
   } else {
+    reportDiag('_video' + num + '_error', 'failed:' + errors.join(',') + ':' + sizeMB + 'MB:' + contentType);
     prog.classList.remove('show');
     document.getElementById('videoOptions' + num).style.display = 'flex';
-    alert('Upload failed after a few tries (' + (lastErr ? lastErr.message : 'unknown') + '). Please check your connection and try again, or switch networks (Wi-Fi vs. cellular).');
+    const code = lastErr ? lastErr.message : 'unknown';
+    const hint = /stalled|timeout|network/.test(code)
+      ? 'Your connection dropped or is very slow for a ' + formatBytes(file.size) + ' file. Try Wi-Fi, keep this page open while it uploads, or use "Record in browser" for a smaller file.'
+      : 'Please check your connection and try again, or switch networks (Wi-Fi vs. cellular).';
+    alert('Upload failed after a few tries (' + code + '). ' + hint);
   }
 }
 
