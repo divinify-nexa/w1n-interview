@@ -131,6 +131,8 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
 .video-note svg { flex-shrink: 0; margin-top: 1px; }
 .err-msg { display: none; align-items: center; gap: 6px; font-size: 12px; color: var(--danger); margin-top: 10px; }
 .field-card.has-error .err-msg { display: flex; }
+.submit-summary { display: none; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--danger); margin-bottom: 14px; }
+.submit-summary.show { display: flex; }
 
 /* SUBMIT */
 .submit-zone { margin-top: 52px; padding-top: 40px; border-top: 1px solid var(--glass-border); }
@@ -476,6 +478,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
 
         <div class="submit-zone">
           <p class="submit-note">Your responses will be reviewed by the W1N leadership team. Qualified candidates will be contacted within 2–3 business days.</p>
+          <div class="submit-summary" id="submitSummary" role="status" aria-live="polite"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#e05252"/><path d="M7 4v3M7 9.5v.5" stroke="#e05252" stroke-linecap="round"/></svg> <span id="submitSummaryText"></span></div>
           <button type="submit" class="w1n-btn-submit" id="submitBtn">
             <span class="btn-label">Submit Application</span>
             <svg class="btn-icon" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 9h12M10 4l5 5-5 5" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -754,6 +757,7 @@ async function handleUpload(num, file) {
 
   successEl.classList.remove('show');
   hiddenInput.value = '';
+  updateProgress();
   prog.classList.add('show');
   fill.style.width = '0%';
   pctEl.textContent = '0%';
@@ -865,6 +869,7 @@ const sliderDisplay = document.getElementById('sliderDisplay');
 slider.addEventListener('input', () => { sliderDisplay.innerHTML = `${slider.value} <sup>/ 10</sup>`; updateProgress(); });
 
 // PROGRESS RING
+// Required fields — single source for the progress ring, validate() and the submit summary.
 const FIELDS = ['name','phone','email','about','worked_hard','growth_goal','step_forward','video1','video2','workplace_values','transportation','start_date'];
 const CIRC = 2 * Math.PI * 54;
 function getVal(id) {
@@ -877,6 +882,23 @@ function updateProgress() {
   const pct = Math.round((filled / FIELDS.length) * 100);
   document.getElementById('statPct').textContent = pct + '%';
   document.getElementById('ringFill').style.strokeDashoffset = CIRC - (pct / 100) * CIRC;
+  renderSubmitSummary();
+}
+function getMissing() { return FIELDS.filter(id => getVal(id) === ''); }
+
+// SUBMIT SUMMARY — shown after a failed submit, then live-updated until nothing is missing.
+function renderSubmitSummary(force) {
+  const box = document.getElementById('submitSummary');
+  if (!force && !box.classList.contains('show')) return;
+  const missing = getMissing();
+  const n = missing.length;
+  const v = missing.filter(id => id === 'video1' || id === 'video2').length;
+  if (n === 0) { box.classList.remove('show'); return; }
+  box.classList.add('show');
+  document.getElementById('submitSummaryText').textContent =
+    (n === 1 ? '1 question still needs an answer' : n + ' questions still need answers') +
+    (v ? ', including ' + v + (v === 1 ? ' video' : ' videos') : '') +
+    '. Scroll up to the boxes marked in red.';
 }
 ['name','phone','email','about','worked_hard','growth_goal','step_forward','workplace_values','start_date'].forEach(id => {
   document.getElementById(id)?.addEventListener('input', updateProgress);
@@ -886,18 +908,9 @@ updateProgress();
 
 // VALIDATION
 function validate() {
-  let ok = true;
-  ['name','phone','email','about','worked_hard','growth_goal','step_forward','video1','video2','workplace_values','start_date'].forEach(id => {
-    const el = document.getElementById(id);
-    const card = document.querySelector(`[data-field="${id}"]`);
-    const empty = !el?.value.trim();
-    card?.classList.toggle('has-error', empty);
-    if (empty) ok = false;
-  });
-  const transOk = !!document.querySelector('input[name="12_Transportation"]:checked');
-  document.querySelector('[data-field="transportation"]')?.classList.toggle('has-error', !transOk);
-  if (!transOk) ok = false;
-  return ok;
+  const missing = getMissing();
+  FIELDS.forEach(id => document.querySelector(`[data-field="${id}"]`)?.classList.toggle('has-error', missing.includes(id)));
+  return missing.length === 0;
 }
 document.querySelectorAll('input[type="text"], input[type="date"], textarea').forEach(el => {
   el.addEventListener('input', () => el.closest('.field-card')?.classList.remove('has-error'));
@@ -907,7 +920,7 @@ document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener
 // SUBMIT
 document.getElementById('interviewForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!validate()) { document.querySelector('.field-card.has-error')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (!validate()) { renderSubmitSummary(true); return; }
   const btn = document.getElementById('submitBtn');
   btn.disabled = true;
   btn.classList.add('loading');
